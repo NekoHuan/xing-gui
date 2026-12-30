@@ -63,24 +63,30 @@
   #muteBtn { position:fixed; z-index:20; top:calc(68px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right));
     width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.35); cursor:pointer;
     background:rgba(10,18,50,.45); color:#fff; font-size:18px; line-height:1; touch-action:none; }
-  #joyBase { position:fixed; z-index:6; left:calc(20px + env(safe-area-inset-left));
-    bottom:calc(22px + env(safe-area-inset-bottom)); width:clamp(128px,34vmin,168px); height:clamp(128px,34vmin,168px);
-    border-radius:50%; pointer-events:none; touch-action:none;
-    border:2px solid rgba(255,255,255,.4); background:rgba(255,255,255,.08); display:none; }
+  /* Soul-Knight style: idle hint circle lower-left; on touch the base
+     appears at the thumb landing point (left-lower zone only) and stays
+     there for that drag — it does not follow the finger. */
+  #joyBase { position:fixed; z-index:6; left:calc(26px + env(safe-area-inset-left));
+    bottom:calc(28px + env(safe-area-inset-bottom)); width:112px; height:112px;
+    border-radius:50%; pointer-events:none; touch-action:none; opacity:.38;
+    border:2px solid rgba(255,255,255,.45); background:rgba(255,255,255,.07); display:none; }
   body.touch.playing #joyBase { display:block; }
-  #joyBase.active { border-color:rgba(255,233,168,.85); background:rgba(255,233,168,.12); }
-  #joyKnob { position:absolute; left:50%; top:50%; width:clamp(62px,16vmin,80px); height:clamp(62px,16vmin,80px); border-radius:50%;
+  #joyBase.active { opacity:1; border-color:rgba(255,233,168,.9); background:rgba(255,233,168,.13);
+    box-shadow:0 0 24px rgba(255,205,90,.35); }
+  #joyKnob { position:absolute; left:50%; top:50%; width:56px; height:56px; border-radius:50%;
     background:radial-gradient(circle at 35% 30%, #ffffff, #ffd98a); transform:translate(-50%,-50%);
     box-shadow:0 0 22px rgba(255,205,90,.75); }
   #dashBtn { position:fixed; z-index:6; right:calc(24px + env(safe-area-inset-right));
-    bottom:calc(28px + env(safe-area-inset-bottom)); width:clamp(98px,26vmin,118px); height:clamp(98px,26vmin,118px); border-radius:50%;
-    border:2px solid rgba(255,233,168,.7); background:radial-gradient(circle at 35% 30%, rgba(255,243,207,.92), rgba(255,170,60,.78));
-    color:#4a2a08; font:inherit; font-weight:800; font-size:19px; letter-spacing:.15em; display:none;
+    bottom:calc(28px + env(safe-area-inset-bottom)); width:clamp(112px,30vmin,132px); height:clamp(112px,30vmin,132px); border-radius:50%;
+    border:2px solid rgba(255,233,168,.8); background:radial-gradient(circle at 35% 30%, rgba(255,243,207,.95), rgba(255,170,60,.85));
+    color:#4a2a08; font:inherit; font-weight:800; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
     box-shadow:0 0 26px rgba(255,190,70,.55); touch-action:none; user-select:none; -webkit-user-select:none; }
+  #dashBtn .dashIcon { font-size:34px; line-height:1; font-weight:900; }
+  #dashBtn .dashLabel { font-size:16px; letter-spacing:.3em; text-indent:.3em; line-height:1.2; }
   /* invisible enlarged touch target around the dash button */
   #dashBtn::before { content:""; position:absolute; inset:-26px; border-radius:50%; }
-  #dashBtn:active, #dashBtn.pressed { transform:scale(.93); }
-  body.touch.playing #dashBtn { display:block; }
+  #dashBtn:active, #dashBtn.pressed { transform:scale(.92); filter:brightness(1.18); }
+  body.touch.playing #dashBtn { display:flex; }
 
   /* path guide cards */
   .guide { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:min(760px,94vw); }
@@ -160,7 +166,7 @@
 <button id="helpBtn" aria-label="路徑效果說明">?</button>
 <button id="muteBtn" aria-label="靜音">♪</button>
 <div id="joyBase"><div id="joyKnob"></div></div>
-<button id="dashBtn">衝刺</button>
+<button id="dashBtn" aria-label="衝刺"><span class="dashIcon">»</span><span class="dashLabel">衝刺</span></button>
 
 <div id="startScreen" class="overlay">
   <img src="icon.svg" alt="" width="76" height="76" style="width:clamp(56px,11vw,84px);height:auto;border-radius:22%;box-shadow:0 0 30px rgba(255,190,70,.35)">
@@ -226,7 +232,7 @@
     <span class="dot" style="color:#ffbe46;background:#ffbe46"></span>金
     <span class="dot" style="color:#ff8fd0;background:linear-gradient(90deg,#ff8f8f,#ffe28f,#8fffb0,#8fc9ff,#d08fff)"></span>彩虹，
     連擊越高，引爆傷害也越高。</div>
-  <div class="keys">電腦：WASD／方向鍵移動，空白鍵衝刺，單人 Esc／P／H 暫停看說明，雙人 H 看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上單人 ❚❚ 暫停、雙人 ? 看說明</div>
+  <div class="keys">電腦：WASD／方向鍵移動，空白鍵衝刺，單人 Esc／P／H 暫停看說明，雙人 H 看說明<br>手機：左下任意位置按住拖動移動，右下按衝刺，右上單人 ❚❚ 暫停、雙人 ? 看說明</div>
   <div id="inviteNote" class="hidden"></div>
   <div class="btnRow">
     <button id="startBtn" class="btn">單人開始</button>
@@ -237,7 +243,7 @@
     <button id="joinBtn" class="btn secondary small">加入房間</button>
   </div>
   <div class="keys">雙人合作：一位建立房間，把邀請連結傳給朋友，朋友用自己手機點開就能加入</div>
-  <div id="versionTag">v2026.12.30c</div>
+  <div id="versionTag">v2026.12.30d</div>
 </div>
 
 <div id="lobbyScreen" class="overlay hidden">
@@ -363,7 +369,7 @@ window.__pendingNetAction = null;
     <span class="dot" style="color:#ff8fd0;background:linear-gradient(90deg,#ff8f8f,#ffe28f,#8fffb0,#8fc9ff,#d08fff)"></span>彩虹，
     連擊越高，引爆傷害也越高。</div>
 
-  <div class="keys" id="helpKeys">電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡</div>
+  <div class="keys" id="helpKeys">電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下任意位置按住拖動移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡</div>
 </div>
 
 <div id="overScreen" class="overlay hidden">
@@ -452,7 +458,7 @@ const TRAIL_LIFE = 4.0;
 let state = "start"; // start | playing | paused | over
 let player, players = [], enemies, trails = [[], []], particles, rings, floaters, pickups, spawnQueue, spawnTimer;
 let spawnWarnings = []; // telegraphed spawn points, materialize after ~1s
-const GAME_VERSION = "v2026.12.30c";
+const GAME_VERSION = "v2026.12.30d";
 let enemySeq = 0;
 // ---- networking (PeerJS / WebRTC) ----
 let netRole = "solo"; // solo | host | guest
@@ -588,49 +594,50 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
 
-let joy = { active: false, id: null, dx: 0, dy: 0, sx: 0, sy: 0, lastT: 0 };
+let joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, sx: 0, sy: 0 };
 const joyBase = $("joyBase"), joyKnob = $("joyKnob");
-function joyCenter() { const r = joyBase.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; }
+const JOY_DEAD = 4, JOY_FULL = 34; // px of drag: tiny dead zone, ~34px = full speed
 function joyUpdate(cx, cy) {
-  const c = joyCenter(); let dx = cx - c.x, dy = cy - c.y;
-  const len = Math.hypot(dx, dy), max = c.r * 0.72;
-  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
-  const tx = dx / max, ty = dy / max;
-  // light smoothing so direction does not jitter, fast enough to feel direct
-  const now = performance.now();
-  const dt = Math.min(0.05, Math.max(0.001, (now - joy.lastT) / 1000));
-  joy.lastT = now;
-  const k = 1 - Math.exp(-dt * 34);
-  joy.sx += (tx - joy.sx) * k;
-  joy.sy += (ty - joy.sy) * k;
-  joy.dx = tx; joy.dy = ty;
-  joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-}
-function smoothJoy(dt) {
-  if (!joy.active) return;
-  const k = 1 - Math.exp(-dt * 30);
-  joy.sx += (joy.dx - joy.sx) * k;
-  joy.sy += (joy.dy - joy.sy) * k;
+  let dx = cx - joy.ox, dy = cy - joy.oy;
+  const len = Math.hypot(dx, dy);
+  // knob visual clamps at the full-speed radius; sliding past it keeps direction
+  const vis = Math.min(len, JOY_FULL);
+  const kx = len > 0 ? dx / len * vis : 0, ky = len > 0 ? dy / len * vis : 0;
+  joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+  if (len <= JOY_DEAD) { joy.dx = 0; joy.dy = 0; }
+  else {
+    // direction-first, near full speed almost immediately (no slow analog
+    // ramp, no smoothing lag): start / stop / turn feel instant
+    const m = Math.min(1, 0.72 + 0.28 * (len - JOY_DEAD) / (JOY_FULL - JOY_DEAD));
+    joy.dx = dx / len * m; joy.dy = dy / len * m;
+  }
+  joy.sx = joy.dx; joy.sy = joy.dy;
 }
 function joyRelease() {
   joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; joy.sx = 0; joy.sy = 0;
   joyBase.classList.remove("active");
+  joyBase.style.left = ""; joyBase.style.top = ""; joyBase.style.bottom = "";
+  joyBase.style.transform = "";
   joyKnob.style.transform = "translate(-50%,-50%)";
 }
-// Fixed joystick, lower-left only: the touch must land in the enlarged zone
-// around the base (not the middle of the screen). Each pointer is tracked by
-// its own id, so the other thumb can hit dash at the same time.
+// Landing-point joystick, left-lower zone only (left 45% x lower 65%):
+// the base appears where the thumb lands and stays fixed for that drag.
+// Touching the middle or right side does nothing. Each pointer is tracked
+// by its own id, so the other thumb can hit dash at the same time.
 window.addEventListener("pointerdown", e => {
   if (e.pointerType === "touch" || e.pointerType === "pen")
     document.body.classList.add("touch");
   if (joy.active || e.pointerType === "mouse") return;
   if (!document.body.classList.contains("playing")) return;
   if (e.target && e.target.closest && e.target.closest("button")) return;
-  const c = joyCenter();
-  if (Math.hypot(e.clientX - c.x, e.clientY - c.y) <= c.r * 1.85 &&
-      e.clientX < W * 0.42 && e.clientY > H * 0.38) {
-    joy.active = true; joy.id = e.pointerId; joy.lastT = performance.now();
-    joy.sx = 0; joy.sy = 0;
+  if (e.clientX < W * 0.45 && e.clientY > H * 0.35) {
+    joy.active = true; joy.id = e.pointerId;
+    joy.ox = e.clientX; joy.oy = e.clientY;
+    joy.dx = 0; joy.dy = 0; joy.sx = 0; joy.sy = 0;
+    joyBase.style.left = e.clientX + "px";
+    joyBase.style.top = e.clientY + "px";
+    joyBase.style.bottom = "auto";
+    joyBase.style.transform = "translate(-50%,-50%)";
     joyBase.classList.add("active");
     joyUpdate(e.clientX, e.clientY);
     e.preventDefault();
@@ -666,14 +673,7 @@ function inputVector() {
   if (keys.KeyD || keys.ArrowRight) x += 1;
   if (keys.KeyW || keys.ArrowUp) y -= 1;
   if (keys.KeyS || keys.ArrowDown) y += 1;
-  if (joy.active) {
-    const h = Math.hypot(joy.sx, joy.sy);
-    if (h > 0.06) {
-      // small push already moves, full push is full speed (analog curve)
-      const m = Math.pow(Math.min(1, (h - 0.06) / 0.94), 0.65);
-      x = joy.sx / h * m; y = joy.sy / h * m;
-    }
-  }
+  if (joy.active && (joy.dx !== 0 || joy.dy !== 0)) { x = joy.dx; y = joy.dy; }
   const len = Math.hypot(x, y);
   if (len > 1) { x /= len; y /= len; }
   return { x, y };
@@ -916,7 +916,6 @@ function update(dt) {
   timeNow += dt;
   for (const c of clouds) { c.x += c.v * dt; if (c.x - c.s > W) c.x = -c.s; }
   if (state !== "playing") { updateFx(dt); return; }
-  smoothJoy(dt);
   if (netRole === "guest") { guestUpdate(dt); return; }
 
   crossCooldown = Math.max(0, crossCooldown - dt);
@@ -1915,8 +1914,8 @@ function refreshPauseOverlay() {
   $("pauseHomeBtn").classList.toggle("hidden", coop);
   $("helpCloseBtn").textContent = coop ? "關閉說明" : "繼續戰鬥";
   $("helpKeys").innerHTML = coop
-    ? "電腦：WASD／方向鍵移動，空白鍵衝刺，H 看說明（雙人無法暫停）<br>手機：左下固定搖桿移動，右下按衝刺，右上 ? 看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡"
-    : "電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡";
+    ? "電腦：WASD／方向鍵移動，空白鍵衝刺，H 看說明（雙人無法暫停）<br>手機：左下任意位置按住拖動移動，右下按衝刺，右上 ? 看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡"
+    : "電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下任意位置按住拖動移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡";
 }
 function togglePause() {
   if (netRole !== "solo") {
@@ -2001,7 +2000,7 @@ window.__xingguiTest = {
   enemyPos: () => enemies.map(e => ({ x: e.x, y: e.y, grace: e.grace || 0 })),
   warningPos: () => spawnWarnings.map(w => ({ x: w.x, y: w.y, t: w.t, life: w.life })),
   timeNow: () => timeNow,
-  joy: () => ({ active: joy.active, sx: joy.sx, sy: joy.sy }),
+  joy: () => ({ active: joy.active, sx: joy.sx, sy: joy.sy, ox: joy.ox, oy: joy.oy }),
   input: () => inputVector(),
   unit: () => UNIT,
   forceSpawn: () => spawnEnemy()
