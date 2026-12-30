@@ -12,7 +12,7 @@
    params, e.g. the co-op room invite code, are preserved). The ?v=
    guard prevents an infinite reload loop if caches disagree. */
 (function () {
-  var CURRENT = "v2026.12.30e";
+  var CURRENT = "v2026.12.30f";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.text() : ""; })
@@ -109,21 +109,27 @@
   /* Soul-Knight style: idle hint circle lower-left; on touch the base
      appears at the thumb landing point (left-lower zone only) and stays
      there for that drag — it does not follow the finger. */
-  #joyBase { position:fixed; z-index:6; left:calc(26px + var(--sa-left));
-    bottom:calc(28px + var(--sa-bottom)); width:112px; height:112px;
-    border-radius:50%; pointer-events:none; touch-action:none; opacity:.38;
-    border:2px solid rgba(255,255,255,.45); background:rgba(255,255,255,.07); display:none; }
+  /* Floating landing joystick: idle hint is small and faint; while dragging
+     the base is ~120px and semi-transparent so the game shows through. */
+  #joyBase { position:fixed; z-index:6; left:calc(30px + var(--sa-left));
+    bottom:calc(30px + var(--sa-bottom)); width:72px; height:72px;
+    border-radius:50%; pointer-events:none; touch-action:none; opacity:.5;
+    border:1.5px solid rgba(255,255,255,.28); background:rgba(16,24,60,.14); display:none;
+    transition:none; will-change:transform; }
   body.touch.playing #joyBase { display:block; }
-  #joyBase.active { opacity:1; border-color:rgba(255,233,168,.9); background:rgba(255,233,168,.13);
-    box-shadow:0 0 24px rgba(255,205,90,.35); }
-  #joyKnob { position:absolute; left:50%; top:50%; width:56px; height:56px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #ffffff, #ffd98a); transform:translate(-50%,-50%);
-    box-shadow:0 0 22px rgba(255,205,90,.75); }
+  #joyBase.active { width:120px; height:120px; opacity:1;
+    border-color:rgba(255,255,255,.38); background:rgba(16,24,60,.30); }
+  #joyKnob { position:absolute; left:50%; top:50%; width:48px; height:48px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,217,138,.42));
+    transform:translate(-50%,-50%); transition:none; will-change:transform;
+    box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  #joyBase:not(.active) #joyKnob { width:30px; height:30px; opacity:.45; }
   #dashBtn { position:fixed; z-index:6; right:calc(24px + var(--sa-right));
     bottom:calc(28px + var(--sa-bottom)); width:clamp(112px,30vmin,132px); height:clamp(112px,30vmin,132px); border-radius:50%;
     border:2px solid rgba(255,233,168,.8); background:radial-gradient(circle at 35% 30%, rgba(255,243,207,.95), rgba(255,170,60,.85));
     color:#4a2a08; font:inherit; font-weight:800; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-    box-shadow:0 0 26px rgba(255,190,70,.55); touch-action:none; user-select:none; -webkit-user-select:none; }
+    box-shadow:0 4px 14px rgba(0,0,0,.35); touch-action:none; user-select:none; -webkit-user-select:none; }
   #dashBtn .dashIcon { font-size:34px; line-height:1; font-weight:900; }
   #dashBtn .dashLabel { font-size:16px; letter-spacing:.3em; text-indent:.3em; line-height:1.2; }
   /* invisible enlarged touch target around the dash button */
@@ -322,7 +328,7 @@
   </div>
   <div class="keys">雙人合作：一位建立房間，把邀請連結傳給朋友，朋友用自己手機點開就能加入</div>
   <div id="iosHint" class="hidden">iPhone 加入主畫面後開啟，可全螢幕橫式玩</div>
-  <div id="versionTag">v2026.12.30e</div>
+  <div id="versionTag">v2026.12.30f</div>
 </div>
 
 <div id="lobbyScreen" class="overlay hidden">
@@ -479,6 +485,7 @@ let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, ISLAND_RX = 0, ISLAND_RY = 0, UNIT = 
 // Forced landscape: a portrait viewport rotates the stage 90deg (CSS),
 // and W/H always describe the landscape stage, never the raw viewport.
 let rotated = false, prevRotated = null;
+const SHADOW_SCALE = (window.matchMedia && matchMedia("(pointer:coarse)").matches) ? 0.35 : 1;
 function stagePoint(cx, cy) {
   if (!rotated) return { x: cx, y: cy };
   const dx = cx - window.innerWidth / 2, dy = cy - window.innerHeight / 2;
@@ -488,7 +495,7 @@ function stageDelta(dx, dy) { return rotated ? { x: dy, y: -dx } : { x: dx, y: d
 let stars = [], speckles = [], clouds = [], decors = [];
 
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, (window.matchMedia && matchMedia("(pointer:coarse)").matches) ? 1.5 : 2);
   const vw = window.innerWidth, vh = window.innerHeight;
   rotated = vh > vw;
   document.body.classList.toggle("rotated", rotated);
@@ -559,7 +566,7 @@ const TRAIL_LIFE = 4.0;
 let state = "start"; // start | playing | paused | over
 let player, players = [], enemies, trails = [[], []], particles, rings, floaters, pickups, spawnQueue, spawnTimer;
 let spawnWarnings = []; // telegraphed spawn points, materialize after ~1s
-const GAME_VERSION = "v2026.12.30e";
+const GAME_VERSION = "v2026.12.30f";
 let enemySeq = 0;
 // ---- networking (PeerJS / WebRTC) ----
 let netRole = "solo"; // solo | host | guest
@@ -695,37 +702,69 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
 
-let joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, sx: 0, sy: 0 };
+let joy = { active: false, id: null, ox: 0, oy: 0, bx: 0, by: 0, dx: 0, dy: 0, sx: 0, sy: 0 };
 const joyBase = $("joyBase"), joyKnob = $("joyKnob");
-const JOY_DEAD = 4, JOY_FULL = 34; // px of drag: tiny dead zone, ~34px = full speed
+// Floating joystick (tutorial-standard proportions): base ~120px across,
+// knob ~40% of it, dead zone ~12% of the travel radius, drag clamped at
+// the rim; past the rim follow-mode slides the base along so reversing
+// direction reacts immediately instead of dragging back across the base.
+const JOY_DEAD = 5, JOY_FULL = 36;
+function screenPoint(sx, sy) {
+  if (!rotated) return { x: sx, y: sy };
+  return { x: window.innerWidth / 2 - (sy - H / 2), y: window.innerHeight / 2 + (sx - W / 2) };
+}
+function joyPlaceBase() {
+  joyBase.style.left = joy.bx + "px";
+  joyBase.style.top = joy.by + "px";
+  joyBase.style.bottom = "auto";
+  joyBase.style.transform = "translate3d(-50%,-50%,0)";
+}
 function joyUpdate(cx, cy) {
-  const d = stageDelta(cx - joy.ox, cy - joy.oy);
-  let dx = d.x, dy = d.y;
-  const len = Math.hypot(dx, dy);
-  // knob visual clamps at the full-speed radius; sliding past it keeps direction
+  let d = stageDelta(cx - joy.ox, cy - joy.oy);
+  let len = Math.hypot(d.x, d.y);
+  if (len > JOY_FULL) {
+    // follow-mode: slide origin + base by the excess, knob stays at rim
+    const excess = len - JOY_FULL, ux = d.x / len, uy = d.y / len;
+    joy.bx = Math.max(44, Math.min(W * 0.68, joy.bx + ux * excess));
+    joy.by = Math.max(48, Math.min(H - 44, joy.by + uy * excess));
+    const sp = screenPoint(joy.bx, joy.by);
+    joy.ox = sp.x; joy.oy = sp.y;
+    joyPlaceBase();
+    d = stageDelta(cx - joy.ox, cy - joy.oy);
+    len = Math.hypot(d.x, d.y);
+  }
   const vis = Math.min(len, JOY_FULL);
-  const kx = len > 0 ? dx / len * vis : 0, ky = len > 0 ? dy / len * vis : 0;
-  joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+  const kx = len > 0 ? d.x / len * vis : 0, ky = len > 0 ? d.y / len * vis : 0;
+  joyKnob.style.transform = `translate3d(calc(-50% + ${kx}px), calc(-50% + ${ky}px), 0)`;
   if (len <= JOY_DEAD) { joy.dx = 0; joy.dy = 0; }
   else {
-    // direction-first, near full speed almost immediately (no slow analog
-    // ramp, no smoothing lag): start / stop / turn feel instant
-    const m = Math.min(1, 0.72 + 0.28 * (len - JOY_DEAD) / (JOY_FULL - JOY_DEAD));
-    joy.dx = dx / len * m; joy.dy = dy / len * m;
+    // gentle curve: a light push is already near full speed
+    const m = Math.min(1, 0.78 + 0.22 * (len - JOY_DEAD) / (JOY_FULL - JOY_DEAD));
+    joy.dx = d.x / len * m; joy.dy = d.y / len * m;
   }
   joy.sx = joy.dx; joy.sy = joy.dy;
 }
+let joyPending = null, joyRaf = 0;
+function joyQueue(cx, cy) {
+  joyPending = { x: cx, y: cy };
+  if (!joyRaf) joyRaf = requestAnimationFrame(() => {
+    joyRaf = 0;
+    if (joy.active && joyPending) joyUpdate(joyPending.x, joyPending.y);
+    joyPending = null;
+  });
+}
 function joyRelease() {
   joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; joy.sx = 0; joy.sy = 0;
+  joyPending = null;
   joyBase.classList.remove("active");
   joyBase.style.left = ""; joyBase.style.top = ""; joyBase.style.bottom = "";
   joyBase.style.transform = "";
   joyKnob.style.transform = "translate(-50%,-50%)";
 }
-// Landing-point joystick, left-lower zone only (left 45% x lower 65%):
-// the base appears where the thumb lands and stays fixed for that drag.
-// Touching the middle or right side does nothing. Each pointer is tracked
-// by its own id, so the other thumb can hit dash at the same time.
+// Floating joystick, left zone only: the base is born under the thumb
+// wherever it lands (left 45% of the stage, below the top HUD strip) and
+// follow-slides only when dragged past the rim. Touching the middle or
+// right side does nothing. Pointers tracked by id for two-thumb play.
 window.addEventListener("pointerdown", e => {
   if (e.pointerType === "touch" || e.pointerType === "pen")
     document.body.classList.add("touch");
@@ -733,21 +772,19 @@ window.addEventListener("pointerdown", e => {
   if (!document.body.classList.contains("playing")) return;
   if (e.target && e.target.closest && e.target.closest("button")) return;
   const sp = stagePoint(e.clientX, e.clientY);
-  if (sp.x < W * 0.45 && sp.y > H * 0.35) {
+  if (sp.x < W * 0.45 && sp.y > H * 0.20) {
     joy.active = true; joy.id = e.pointerId;
     joy.ox = e.clientX; joy.oy = e.clientY;
+    joy.bx = sp.x; joy.by = sp.y;
     joy.dx = 0; joy.dy = 0; joy.sx = 0; joy.sy = 0;
-    joyBase.style.left = sp.x + "px";
-    joyBase.style.top = sp.y + "px";
-    joyBase.style.bottom = "auto";
-    joyBase.style.transform = "translate(-50%,-50%)";
+    joyPlaceBase();
     joyBase.classList.add("active");
     joyUpdate(e.clientX, e.clientY);
     e.preventDefault();
   }
 }, { passive: false });
 window.addEventListener("pointermove", e => {
-  if (joy.active && e.pointerId === joy.id) { joyUpdate(e.clientX, e.clientY); e.preventDefault(); }
+  if (joy.active && e.pointerId === joy.id) { joyQueue(e.clientX, e.clientY); e.preventDefault(); }
 }, { passive: false });
 function endPointer(e) { if (joy.active && e.pointerId === joy.id) joyRelease(); }
 window.addEventListener("pointerup", endPointer);
@@ -1234,9 +1271,9 @@ function draw() {
   ctx.fillStyle = isl;
   ctx.beginPath(); ctx.ellipse(CX, CY, ISLAND_RX, ISLAND_RY, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = th.rim; ctx.lineWidth = 2.5;
-  ctx.shadowColor = "rgba(255,210,110,.8)"; ctx.shadowBlur = 16;
+  ctx.shadowColor = "rgba(255,210,110,.8)"; ctx.shadowBlur = 16 * SHADOW_SCALE;
   ctx.beginPath(); ctx.ellipse(CX, CY, ISLAND_RX, ISLAND_RY, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   for (const s of speckles) {
     ctx.fillStyle = s.c;
     ctx.beginPath();
@@ -1342,14 +1379,14 @@ function drawHeart(pk) {
   const bob = Math.sin(timeNow * 4 + pk.x) * 4 * UNIT;
   const s = 15 * UNIT * (1 + Math.sin(timeNow * 6) * 0.08);
   ctx.save(); ctx.translate(pk.x, pk.y + bob);
-  ctx.shadowColor = "rgba(255,140,175,.95)"; ctx.shadowBlur = 20;
+  ctx.shadowColor = "rgba(255,140,175,.95)"; ctx.shadowBlur = 20 * SHADOW_SCALE;
   ctx.fillStyle = "#ff8fab"; ctx.strokeStyle = "#ffd6e2"; ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, s * 0.85);
   ctx.bezierCurveTo(-s * 1.25, s * 0.1, -s * 0.72, -s * 0.95, 0, -s * 0.32);
   ctx.bezierCurveTo(s * 0.72, -s * 0.95, s * 1.25, s * 0.1, 0, s * 0.85);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   ctx.fillStyle = "rgba(255,255,255,.85)";
   ctx.beginPath(); ctx.arc(-s * 0.34, -s * 0.32, s * 0.16, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
@@ -1365,9 +1402,9 @@ function drawSpawnWarning(w) {
   // ring closing in as it is about to appear
   ctx.strokeStyle = `rgba(183,156,255,${0.55 + 0.4 * f})`;
   ctx.lineWidth = 3 * UNIT + 1;
-  ctx.shadowColor = "rgba(150,120,255,.9)"; ctx.shadowBlur = 12;
+  ctx.shadowColor = "rgba(150,120,255,.9)"; ctx.shadowBlur = 12 * SHADOW_SCALE;
   ctx.beginPath(); ctx.arc(0, 0, w.r * (1.9 - 0.75 * f) * pulse, 0, Math.PI * 2); ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   ctx.fillStyle = `rgba(255,214,120,${0.5 + 0.5 * f})`;
   ctx.font = `900 ${Math.max(15, w.r * 0.95)}px "PingFang TC","Microsoft JhengHei",sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -1398,14 +1435,14 @@ function drawEnemy(e) {
   ctx.strokeStyle = "rgba(150,130,255,.45)"; ctx.lineWidth = 1.6; ctx.stroke();
   // glowing eyes
   const lookX = Math.max(-1, Math.min(1, (player.x - e.x) / 160)) * e.r * 0.14;
-  ctx.shadowColor = "#ffd166"; ctx.shadowBlur = 12;
+  ctx.shadowColor = "#ffd166"; ctx.shadowBlur = 12 * SHADOW_SCALE;
   ctx.fillStyle = e.big ? "#ff7d9c" : "#ffd166";
   for (const s of [-1, 1]) {
     ctx.beginPath();
     ctx.ellipse(s * e.r * 0.34 + lookX, -e.r * 0.12, e.r * 0.11, e.r * 0.17, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   ctx.restore();
   if (e.hp < e.maxHp) {
     const w = e.r * 1.7;
@@ -1427,21 +1464,21 @@ function drawPlayer(p, idx) {
   // scarf ribbon flowing behind
   const sway = Math.sin(timeNow * 9) * 5 * UNIT;
   ctx.strokeStyle = trailColor(0.95, idx); ctx.lineWidth = 5 * UNIT; ctx.lineCap = "round";
-  ctx.shadowColor = trailColor(1, idx); ctx.shadowBlur = 14;
+  ctx.shadowColor = trailColor(1, idx); ctx.shadowBlur = 14 * SHADOW_SCALE;
   ctx.beginPath();
   ctx.moveTo(-p.face * p.r * 0.4, -p.r * 0.25);
   ctx.quadraticCurveTo(-p.face * p.r * 1.7, sway, -p.face * p.r * 2.5, sway * 1.7 + 6 * UNIT);
   ctx.stroke();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   // body
   if (p.downed) ctx.globalAlpha = 0.45;
   const body = ctx.createRadialGradient(-p.r * 0.3, -p.r * 0.5, 2, 0, 0, p.r * 1.25);
   if (idx === 1) { body.addColorStop(0, "#ffffff"); body.addColorStop(0.55, "#ffd6ec"); body.addColorStop(1, "#ff7fc4"); }
   else { body.addColorStop(0, "#ffffff"); body.addColorStop(0.55, "#ffe9c4"); body.addColorStop(1, "#ffb84d"); }
   ctx.fillStyle = body;
-  ctx.shadowColor = "rgba(255,205,100,.95)"; ctx.shadowBlur = 26;
+  ctx.shadowColor = "rgba(255,205,100,.95)"; ctx.shadowBlur = 26 * SHADOW_SCALE;
   ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
-  ctx.shadowBlur = 0;
+  ctx.shadowBlur = 0 * SHADOW_SCALE;
   // star hairpin
   ctx.save();
   ctx.translate(p.face * p.r * 0.55, -p.r * 0.82); ctx.rotate(timeNow * 1.6);
