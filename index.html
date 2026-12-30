@@ -12,7 +12,7 @@
    params, e.g. the co-op room invite code, are preserved). The ?v=
    guard prevents an infinite reload loop if caches disagree. */
 (function () {
-  var CURRENT = "v2026.12.30f";
+  var CURRENT = "v2026.12.30g";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.text() : ""; })
@@ -57,7 +57,7 @@
     transform:translate(-50%,-50%); }
   body.rotated #wrap { transform:translate(-50%,-50%) rotate(90deg); }
   #iosHint { margin-top:10px; font-size:13px; color:#ffe9a8; letter-spacing:.05em; }
-  body.rotated .overlay { justify-content:flex-start; padding-top:14px; padding-bottom:18px; }
+  body.rotated .overlay { justify-content:flex-start; padding-top:calc(14px + var(--sa-top)); padding-bottom:calc(18px + var(--sa-bottom)); }
   body.rotated h1 { font-size:clamp(38px,10vmin,64px); }
   body.rotated .guide { margin-top:10px; gap:8px; }
   body.rotated .card { flex-basis:140px; padding:7px 9px 9px; }
@@ -66,7 +66,8 @@
   body.rotated .keys { margin-top:7px; }
 
   .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; overflow-y:auto;
-    text-align:center; z-index:10; padding:24px; background:radial-gradient(ellipse at center, rgba(10,18,60,.25), rgba(3,6,26,.72)); }
+    text-align:center; z-index:10;
+    padding:calc(24px + var(--sa-top)) calc(24px + var(--sa-right)) calc(24px + var(--sa-bottom)) calc(24px + var(--sa-left)); background:radial-gradient(ellipse at center, rgba(10,18,60,.25), rgba(3,6,26,.72)); }
   .hidden { display:none !important; }
   h1 { font-size:clamp(56px,14vmax,110px); letter-spacing:.28em; text-indent:.28em; font-weight:800;
     background:linear-gradient(180deg,#ffffff,#ffe9a8 55%,#ffb84d); -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -85,8 +86,8 @@
   .btn:disabled { opacity:.55; cursor:wait; transform:none; }
   #finalScore { font-size:clamp(20px,5vmax,28px); margin-top:14px; color:#ffe9a8; letter-spacing:.1em; }
   #hud { position:fixed; inset:0; pointer-events:none; z-index:5; }
-  #topbar { position:absolute; top:calc(10px + var(--sa-top)); left:calc(14px + var(--sa-left));
-    right:calc(14px + var(--sa-right)); display:flex; justify-content:space-between; align-items:flex-start; }
+  #topbar { position:absolute; top:calc(12px + var(--sa-top)); left:calc(16px + var(--sa-left));
+    right:calc(16px + var(--sa-right)); display:flex; justify-content:space-between; align-items:flex-start; }
   #hpWrap { width:min(220px,38vmax); }
   #hpLabel { font-size:12px; letter-spacing:.3em; color:#cfe2ff; text-shadow:0 1px 6px #000; margin-bottom:4px; }
   #hpBar { height:12px; border-radius:999px; background:rgba(255,255,255,.16); overflow:hidden;
@@ -103,7 +104,7 @@
   #combo { position:absolute; top:calc(64px + var(--sa-top)); left:50%; transform:translateX(-50%);
     font-size:clamp(22px,6vmax,38px); font-weight:900; letter-spacing:.08em; color:#fff; opacity:0;
     text-shadow:0 0 18px rgba(255,210,90,.9), 0 2px 8px rgba(0,0,0,.6); transition:opacity .2s; white-space:nowrap; }
-  #muteBtn { position:fixed; z-index:20; top:calc(68px + var(--sa-top)); right:calc(12px + var(--sa-right));
+  #muteBtn { position:fixed; z-index:20; top:calc(68px + var(--sa-top)); right:calc(14px + var(--sa-right));
     width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.35); cursor:pointer;
     background:rgba(10,18,50,.45); color:#fff; font-size:18px; line-height:1; touch-action:none; }
   /* Soul-Knight style: idle hint circle lower-left; on touch the base
@@ -138,7 +139,7 @@
   body.touch.playing #dashBtn { display:flex; }
 
   /* path guide cards */
-  .guide { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:min(760px,94vmax); }
+  .guide { margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:min(760px,100%); }
   .card { flex:1 1 150px; max-width:240px; background:rgba(16,26,70,.55); border:1px solid rgba(255,233,168,.35);
     border-radius:16px; padding:10px 12px 12px; backdrop-filter:blur(4px); }
   .card svg { width:100%; height:auto; display:block; }
@@ -150,13 +151,13 @@
   .comboNote .dot { display:inline-block; width:.72em; height:.72em; border-radius:50%; margin:0 .18em; vertical-align:-.05em;
     box-shadow:0 0 8px currentColor; }
   #helpBtn { position:fixed; z-index:20; top:calc(68px + var(--sa-top));
-    right:calc(66px + var(--sa-right)); width:46px; height:46px; border-radius:50%;
+    right:calc(68px + var(--sa-right)); width:46px; height:46px; border-radius:50%;
     border:1px solid rgba(255,255,255,.35); cursor:pointer; background:rgba(10,18,50,.45);
     color:#ffe9a8; font-size:20px; font-weight:800; line-height:1; display:none; touch-action:none; }
   /* one top-right button only: solo = pause, co-op = help (no pause) */
   body.coop.playing #helpBtn { display:block; }
   #pauseBtn { position:fixed; z-index:20; top:calc(68px + var(--sa-top));
-    right:calc(66px + var(--sa-right)); width:46px; height:46px; border-radius:50%;
+    right:calc(68px + var(--sa-right)); width:46px; height:46px; border-radius:50%;
     border:1px solid rgba(255,233,168,.6); cursor:pointer; background:rgba(10,18,50,.55);
     color:#ffe9a8; font-size:16px; font-weight:900; line-height:1; display:none; touch-action:none; }
   body.playing:not(.coop) #pauseBtn, body.paused:not(.coop) #pauseBtn { display:block; }
@@ -167,7 +168,7 @@
   #helpScreen h2 { font-size:clamp(26px,6vmax,40px); letter-spacing:.3em; text-indent:.3em; color:#ffe9a8;
     text-shadow:0 0 22px rgba(255,205,90,.5); }
   @media (max-height:520px) {
-    .overlay { justify-content:flex-start; overflow-y:auto; padding-top:14px; padding-bottom:18px; }
+    .overlay { justify-content:flex-start; overflow-y:auto; padding-top:calc(14px + var(--sa-top)); padding-bottom:calc(18px + var(--sa-bottom)); }
     h1 { font-size:clamp(38px,10vmin,64px); }
     .guide { margin-top:10px; gap:8px; }
     .card { flex-basis:140px; padding:7px 9px 9px; }
@@ -199,7 +200,7 @@
 
   /* short landscape stage (phones): compact start/help so buttons fit */
   @media (max-height:520px) {
-    #startScreen, #helpScreen { padding:8px 16px; }
+    #startScreen, #helpScreen { padding:calc(8px + var(--sa-top)) calc(16px + var(--sa-right)) calc(8px + var(--sa-bottom)) calc(16px + var(--sa-left)); }
     #startScreen img { width:38px !important; }
     #startScreen h1 { font-size:34px; }
     .sub { font-size:13px; margin-top:2px; }
@@ -215,7 +216,7 @@
     #roomInput { padding:7px 8px; font-size:16px; }
     #versionTag, #iosHint { margin-top:6px; }
   }
-  body.rotated #startScreen, body.rotated #helpScreen { padding:8px 16px; }
+  body.rotated #startScreen, body.rotated #helpScreen { padding:calc(8px + var(--sa-top)) calc(16px + var(--sa-right)) calc(8px + var(--sa-bottom)) calc(16px + var(--sa-left)); }
   body.rotated #startScreen img { width:38px !important; }
   body.rotated #startScreen h1 { font-size:34px; }
   body.rotated .sub { font-size:13px; margin-top:2px; }
@@ -328,7 +329,7 @@
   </div>
   <div class="keys">雙人合作：一位建立房間，把邀請連結傳給朋友，朋友用自己手機點開就能加入</div>
   <div id="iosHint" class="hidden">iPhone 加入主畫面後開啟，可全螢幕橫式玩</div>
-  <div id="versionTag">v2026.12.30f</div>
+  <div id="versionTag">v2026.12.30g</div>
 </div>
 
 <div id="lobbyScreen" class="overlay hidden">
@@ -566,7 +567,7 @@ const TRAIL_LIFE = 4.0;
 let state = "start"; // start | playing | paused | over
 let player, players = [], enemies, trails = [[], []], particles, rings, floaters, pickups, spawnQueue, spawnTimer;
 let spawnWarnings = []; // telegraphed spawn points, materialize after ~1s
-const GAME_VERSION = "v2026.12.30f";
+const GAME_VERSION = "v2026.12.30g";
 let enemySeq = 0;
 // ---- networking (PeerJS / WebRTC) ----
 let netRole = "solo"; // solo | host | guest
