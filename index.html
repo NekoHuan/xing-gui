@@ -12,7 +12,7 @@
    params, e.g. the co-op room invite code, are preserved). The ?v=
    guard prevents an infinite reload loop if caches disagree. */
 (function () {
-  var CURRENT = "v2026.12.30g";
+  var CURRENT = "v2026.12.30h";
   try {
     fetch("version.txt?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.text() : ""; })
@@ -126,16 +126,22 @@
     transform:translate(-50%,-50%); transition:none; will-change:transform;
     box-shadow:0 2px 8px rgba(0,0,0,.25); }
   #joyBase:not(.active) #joyKnob { width:30px; height:30px; opacity:.45; }
+  /* semi-transparent frosted action button (Soul-Knight style): dark
+     ~40% base, thin white rim, white icon — game shows through */
   #dashBtn { position:fixed; z-index:6; right:calc(24px + var(--sa-right));
     bottom:calc(28px + var(--sa-bottom)); width:clamp(112px,30vmin,132px); height:clamp(112px,30vmin,132px); border-radius:50%;
-    border:2px solid rgba(255,233,168,.8); background:radial-gradient(circle at 35% 30%, rgba(255,243,207,.95), rgba(255,170,60,.85));
-    color:#4a2a08; font:inherit; font-weight:800; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-    box-shadow:0 4px 14px rgba(0,0,0,.35); touch-action:none; user-select:none; -webkit-user-select:none; }
-  #dashBtn .dashIcon { font-size:34px; line-height:1; font-weight:900; }
-  #dashBtn .dashLabel { font-size:16px; letter-spacing:.3em; text-indent:.3em; line-height:1.2; }
+    border:1.5px solid rgba(255,255,255,.45);
+    background:radial-gradient(circle at 35% 30%, rgba(40,52,96,.42), rgba(10,16,44,.40));
+    color:#fff; font:inherit; font-weight:800; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    box-shadow:0 2px 10px rgba(0,0,0,.25); touch-action:none; user-select:none; -webkit-user-select:none;
+    text-shadow:0 1px 6px rgba(0,0,0,.55); }
+  #dashBtn .dashIcon { font-size:38px; line-height:1; font-weight:900; color:#ffe9a8; }
+  #dashBtn .dashLabel { font-size:11px; letter-spacing:.34em; text-indent:.34em; line-height:1.2; opacity:.85; font-weight:700; }
   /* invisible enlarged touch target around the dash button */
   #dashBtn::before { content:""; position:absolute; inset:-26px; border-radius:50%; }
-  #dashBtn:active, #dashBtn.pressed { transform:scale(.92); filter:brightness(1.18); }
+  #dashBtn:active, #dashBtn.pressed { transform:scale(.92);
+    background:radial-gradient(circle at 35% 30%, rgba(255,210,110,.45), rgba(255,170,60,.38));
+    border-color:rgba(255,233,168,.75); }
   body.touch.playing #dashBtn { display:flex; }
 
   /* path guide cards */
@@ -329,7 +335,7 @@
   </div>
   <div class="keys">雙人合作：一位建立房間，把邀請連結傳給朋友，朋友用自己手機點開就能加入</div>
   <div id="iosHint" class="hidden">iPhone 加入主畫面後開啟，可全螢幕橫式玩</div>
-  <div id="versionTag">v2026.12.30g</div>
+  <div id="versionTag">v2026.12.30h</div>
 </div>
 
 <div id="lobbyScreen" class="overlay hidden">
@@ -567,7 +573,7 @@ const TRAIL_LIFE = 4.0;
 let state = "start"; // start | playing | paused | over
 let player, players = [], enemies, trails = [[], []], particles, rings, floaters, pickups, spawnQueue, spawnTimer;
 let spawnWarnings = []; // telegraphed spawn points, materialize after ~1s
-const GAME_VERSION = "v2026.12.30g";
+const GAME_VERSION = "v2026.12.30h";
 let enemySeq = 0;
 // ---- networking (PeerJS / WebRTC) ----
 let netRole = "solo"; // solo | host | guest
