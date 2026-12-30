@@ -85,12 +85,13 @@
     right:calc(66px + env(safe-area-inset-right)); width:46px; height:46px; border-radius:50%;
     border:1px solid rgba(255,255,255,.35); cursor:pointer; background:rgba(10,18,50,.45);
     color:#ffe9a8; font-size:20px; font-weight:800; line-height:1; display:none; touch-action:none; }
-  body.playing #helpBtn, body.paused #helpBtn { display:block; }
+  /* one top-right button only: solo = pause, co-op = help (no pause) */
+  body.coop.playing #helpBtn { display:block; }
   #pauseBtn { position:fixed; z-index:20; top:calc(68px + env(safe-area-inset-top));
-    right:calc(120px + env(safe-area-inset-right)); width:46px; height:46px; border-radius:50%;
+    right:calc(66px + env(safe-area-inset-right)); width:46px; height:46px; border-radius:50%;
     border:1px solid rgba(255,233,168,.6); cursor:pointer; background:rgba(10,18,50,.55);
     color:#ffe9a8; font-size:16px; font-weight:900; line-height:1; display:none; touch-action:none; }
-  body.playing #pauseBtn, body.paused #pauseBtn { display:block; }
+  body.playing:not(.coop) #pauseBtn, body.paused:not(.coop) #pauseBtn { display:block; }
   #pauseNote { margin-top:8px; font-size:clamp(14px,3.6vw,17px); color:#ffe9a8; letter-spacing:.06em;
     text-shadow:0 2px 10px rgba(0,0,0,.8); }
   #versionTag { margin-top:16px; font-size:12px; color:#7f97c4; letter-spacing:.14em; }
@@ -211,7 +212,7 @@
     <span class="dot" style="color:#ffbe46;background:#ffbe46"></span>金
     <span class="dot" style="color:#ff8fd0;background:linear-gradient(90deg,#ff8f8f,#ffe28f,#8fffb0,#8fc9ff,#d08fff)"></span>彩虹，
     連擊越高，引爆傷害也越高。</div>
-  <div class="keys">電腦：WASD／方向鍵移動，空白鍵衝刺，H 看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停、? 看說明</div>
+  <div class="keys">電腦：WASD／方向鍵移動，空白鍵衝刺，單人 Esc／P／H 暫停看說明，雙人 H 看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上單人 ❚❚ 暫停、雙人 ? 看說明</div>
   <div id="inviteNote" class="hidden"></div>
   <div class="btnRow">
     <button id="startBtn" class="btn">單人開始</button>
@@ -222,7 +223,7 @@
     <button id="joinBtn" class="btn secondary small">加入房間</button>
   </div>
   <div class="keys">雙人合作：一位建立房間，把邀請連結傳給朋友，朋友用自己手機點開就能加入</div>
-  <div id="versionTag">v2026.12.30</div>
+  <div id="versionTag">v2026.12.30b</div>
 </div>
 
 <div id="lobbyScreen" class="overlay hidden">
@@ -348,7 +349,7 @@ window.__pendingNetAction = null;
     <span class="dot" style="color:#ff8fd0;background:linear-gradient(90deg,#ff8f8f,#ffe28f,#8fffb0,#8fc9ff,#d08fff)"></span>彩虹，
     連擊越高，引爆傷害也越高。</div>
 
-  <div class="keys">電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P 暫停<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡</div>
+  <div class="keys" id="helpKeys">電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡</div>
 </div>
 
 <div id="overScreen" class="overlay hidden">
@@ -437,7 +438,7 @@ const TRAIL_LIFE = 4.0;
 let state = "start"; // start | playing | paused | over
 let player, players = [], enemies, trails = [[], []], particles, rings, floaters, pickups, spawnQueue, spawnTimer;
 let spawnWarnings = []; // telegraphed spawn points, materialize after ~1s
-const GAME_VERSION = "v2026.12.30";
+const GAME_VERSION = "v2026.12.30b";
 let enemySeq = 0;
 // ---- networking (PeerJS / WebRTC) ----
 let netRole = "solo"; // solo | host | guest
@@ -568,7 +569,7 @@ const keys = {};
 window.addEventListener("keydown", e => {
   if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
   keys[e.code] = true;
-  if ((e.code === "KeyH" || e.code === "Escape" || e.code === "KeyP") && !e.repeat) togglePause();
+  if (!e.repeat && (e.code === "KeyH" || ((e.code === "Escape" || e.code === "KeyP") && netRole === "solo"))) togglePause();
   if (e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") tryDash();
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
@@ -1558,6 +1559,7 @@ function hostGame() {
             players = [players[0]]; player = players[0];
             trails[1] = [];
             document.body.classList.remove("coop");
+            $id("helpScreen").classList.add("hidden");
             netRole = "solo"; conn = null;
             updateHud();
           }
@@ -1897,6 +1899,10 @@ function refreshPauseOverlay() {
     : "遊戲已暫停，墨影和軌跡都停住了。";
   $("pauseRestartBtn").classList.toggle("hidden", coop);
   $("pauseHomeBtn").classList.toggle("hidden", coop);
+  $("helpCloseBtn").textContent = coop ? "關閉說明" : "繼續戰鬥";
+  $("helpKeys").innerHTML = coop
+    ? "電腦：WASD／方向鍵移動，空白鍵衝刺，H 看說明（雙人無法暫停）<br>手機：左下固定搖桿移動，右下按衝刺，右上 ? 看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡"
+    : "電腦：WASD／方向鍵移動，空白鍵衝刺，Esc／P／H 暫停看說明<br>手機：左下固定搖桿移動，右下按衝刺，右上 ❚❚ 暫停看說明<br>地面浮現紫色墨漬圈圈的地方，墨影即將出現，先離開那裡";
 }
 function togglePause() {
   if (netRole !== "solo") {
